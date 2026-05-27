@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>臺灣遊蕩犬分析 - 朱嘉綸</title>
+    <!-- 引入圖表與地圖庫 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        :root { --primary: #2d5a27; --accent: #e67e22; --danger: #c0392b; --bg: #f8fbf9; }
+        body { font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; background: var(--bg); margin: 0; color: #333; scroll-behavior: smooth; }
+        
+        /* 導覽列：新增許多頁面的入口 */
+        nav { position: fixed; top: 0; width: 100%; background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000; display: flex; justify-content: center; padding: 15px 0; }
+        nav a { margin: 0 20px; text-decoration: none; color: var(--primary); font-weight: bold; transition: 0.3s; }
+        nav a:hover { color: var(--accent); }
+
+        .page-section { min-height: 100vh; padding: 80px 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; }
+        .content-card { width: 100%; max-width: 1000px; background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+
+        /* 標題與前言 */
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { font-size: 2.5em; color: var(--primary); }
+        .foreword { line-height: 1.8; border-left: 8px solid var(--primary); padding-left: 20px; }
+
+        /* 圖表與地圖容器 */
+        .chart-box { height: 500px; width: 100%; margin-bottom: 50px; }
+        #map { height: 500px; width: 100%; border-radius: 15px; border: 2px solid #eee; }
+
+        .analysis-text { background: #fdf6ec; padding: 20px; border-radius: 10px; margin: 20px 0; border-top: 3px solid var(--accent); }
+        footer { text-align: center; padding: 40px; background: #eee; font-size: 0.85em; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="#home">首頁分析</a>
+    <a href="#data-viz">數據視覺化</a>
+    <a href="#resources">動保資源</a>
+</nav>
+
+<!-- 第一頁：首頁與前言 -->
+<section id="home" class="page-section">
+    <div class="content-card">
+        <header>
+            <h1>臺灣遊蕩犬分析</h1>
+            <p>作者：朱嘉綸</p>
+        </header>
+        <div class="foreword">
+            <p><strong>前言：</strong> 本網頁旨在呈現 113 年臺灣各縣市遊蕩犬分布現況，具備落實「尊重生命、保護動物」理念的重要社會價值 [1]。透過數據視覺化，我們能更客觀地理解各地動保壓力，協助推廣寵物登記與絕育管理，讓動保意識成為生活的一部分 [1, 2]。本網頁資料來源為農業部「動物保護資訊網」所發布之「113 年各縣市遊蕩犬估計數調查結果」 [2]。人口統計數據參照內政部 112 年 12 月之數據 [3]。透過科學數據的呈現，期望能促進大眾對動保政策的理性討論與參與。</p>
+        </div>
+    </div>
+</section>
+
+<!-- 第二頁：數據視覺化 (圖表在上，地圖在下) -->
+<section id="data-viz" class="page-section">
+    <div class="content-card">
+        <h2>1. 每百人遊蕩犬數排行 (密度分析)</h2>
+        <div class="chart-box">
+            <canvas id="densityChart"></canvas>
+        </div>
+        <div class="analysis-text">
+            <strong>關鍵數字分析：</strong> 全國遊蕩犬總數估計達 <strong>141,584 隻</strong> [3]。依比例分析，<strong>臺東縣 (4.04)</strong> 與 <strong>嘉義縣 (3.50)</strong> 的密度最高 [3]。這顯示在人口密度較低的地區，人犬互動壓力更顯著，資源配置應考量區域密度特性。
+        </div>
+
+        <h2 style="margin-top: 60px;">2. 全臺遊蕩犬熱點分布圖</h2>
+        <div id="map"></div>
+        <div class="analysis-text">
+            <strong>關鍵數字分析：</strong> 地圖標記顯示 <strong>臺南市 (19,990)</strong> 總數最高 [3]。透過地理分布可發現，南部與東部縣市是動保資源投入的重點區域。
+        </div>
+    </div>
+</section>
+
+<!-- 第三頁：動保資源頁面 -->
+<section id="resources" class="page-section" style="background: #eef2ef;">
+    <div class="content-card">
+        <h2>動保資源與聯絡資訊</h2>
+        <p>落實動保理念，我們可以從了解資源開始 [2]：</p>
+        <ul>
+            <li><strong>動保申訴專線：</strong>撥打 <strong>1959</strong> 專區 [2]。</li>
+            <li><strong>認領養資訊：</strong>利用全國動物收容管理系統尋找同伴 [2]。</li>
+            <li><strong>寵物登記：</strong>落實晶片植入與管理 [1]。</li>
+        </ul>
+        <hr>
+        <p><strong>聯繫農業部：</strong><br>
+        地址：10014 臺北市中正區南海路 37 號 [1]<br>
+        電話：(02)2381-2991 [1]</p>
+    </div>
+</section>
+
+<footer>
+    <p>資料來源：農業部動物保護資訊網 | 內政部社會經濟資料服務平台 [2, 3]</p>
+</footer>
+
+<script>
+    // 來源數據 [3]
+    const rawData = [
+        {name: "臺東縣", count: 8551, density: 4.04, lat: 22.75, lng: 121.14},
+        {name: "嘉義縣", count: 16944, density: 3.50, lat: 23.45, lng: 120.44},
+        {name: "花蓮縣", count: 6983, density: 2.20, lat: 23.97, lng: 121.60},
+        {name: "南投縣", count: 9644, density: 2.02, lat: 23.91, lng: 120.68},
+        {name: "苗栗縣", count: 7403, density: 1.38, lat: 24.56, lng: 120.82},
+        {name: "屏東縣", count: 10024, density: 1.26, lat: 22.67, lng: 120.48},
+        {name: "臺南市", count: 19990, density: 1.07, lat: 22.99, lng: 120.21},
+        {name: "新北市", count: 9982, density: 0.25, lat: 25.01, lng: 121.46}
+    ];
+
+    // 1. 初始化橫條圖
+    const sortedData = [...rawData].sort((a, b) => b.density - a.density);
+    new Chart(document.getElementById('densityChart'), {
+        type: 'bar',
+        data: {
+            labels: sortedData.map(d => d.name),
+            datasets: [{
+                label: '每百人遊蕩犬數',
+                data: sortedData.map(d => d.density),
+                backgroundColor: sortedData.map(d => d.count > 10000 ? '#c0392b' : '#27ae60')
+            }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+    });
+
+    // 2. 初始化地圖 (置於圖表下方)
+    const map = L.map('map').setView([23.7, 121.0], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    rawData.forEach(c => {
+        L.circle([c.lat, c.lng], {
+            color: c.count > 10000 ? '#c0392b' : '#27ae60',
+            radius: Math.sqrt(c.count) * 200,
+            fillOpacity: 0.6
+        }).addTo(map).bindPopup(`<b>${c.name}</b><br>估計數：${c.count} 隻`);
+    });
+
+    // GSAP 滾動淡入效果
+    gsap.from(".content-card", { opacity: 0, y: 50, duration: 1, stagger: 0.3 });
+</script>
+</body>
+</html>
